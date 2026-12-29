@@ -1,0 +1,359 @@
+\documentclass{article}
+
+\usepackage{../sty/notes}
+\usepackage{../sty/math}
+\usepackage{../sty/code}
+
+\usepackage[backend=biber,style=numeric,defernumbers=true]{biblatex}
+\addbibresource{refs.bib}
+
+\title{SIAM Winter 2026 Challenges}
+\author{Ian}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\newpage
+
+\section{Notes from SIAM 100 Digit}
+
+\parencite{bonermann2004siam} wrote a nice book about the solutions to the 2001 challenge.
+Some seem quite relevant, and would be fun to learn from them, in both the numerics and the mathematics.
+
+\subsection{Chapter 1}
+
+The first SIAM problem is to compute
+
+$$
+	\lim_{\epsilon \to 0} \int_{\epsilon}^1 x^{-1} \cos(x^{-1} \log x) \odif{x}
+$$
+
+which is difficult for a variety of reasons:
+
+\begin{itemize}
+	\item it oscillates with faster and faster speed as $x$ gets smaller
+	\item the integrand is unbounded as $x$ gets smaller
+\end{itemize}
+
+Observation 1: most quadrature-based numerical integrators rely on good polynomial approximations.
+Oscillatory integrals explicitly break that assumption (infinitely many roots).
+
+Recall from the 450 book~\cite{heath2018scientific} that quadrature-based methods are defined by two components: 1. a set of grid points $x_1, \ldots, x_k$, 2. a set of weights $w_1, \ldots, w_k$, and so that
+
+$$
+	\int_a^b f(x) \odif{x} \approx \sum_{i=1}^k w_i f(x_i)
+$$
+
+and the coefficients were determined to make the largest degree polynomial accurate (so that the error of analytic $f$ can be bounded in terms of Taylor series remainder theorem).
+
+Idea 1: create an alternating series by splitting apart integral.
+Let $(a_i)_{i=0}^k$ be a decreasing sequence approaching $a$, with $a_0 = b$, so that
+
+$$
+	\int_{a}^b f(x) \odif{x} = \sum_{i=1}^k \int_{a_k}^{a_{k-1}} f(x) \odif{x} \eqqcolon \sum_{i=1}^k s_k
+$$
+
+where $a_i$ are the zeros (so that we get an alternating series $s_k$).
+Apparently, within each of these regions, $f(x)$ is quite well-behaved, and say Romberg integration (see 450) is a good idea.
+Aitken's $\Delta^2$ method makes it converge faster, whatever that is (probably similar to Richardson extrapolation).
+This is actually sufficient to get 10 digits of accuracy.
+
+Idea 2: Cauchy's theorem.
+
+By Euler's identity, we can write our integral as
+$$
+	\int_0^1 x^{-1} \cos(x^{-1} \log x) \odif{x} = \int_0^1 x^{-1} \Re \ab( e^{i x^{-1} \log x} ) \odif{x} = \int_0^1 \Re( x^{i/x - 1} ) \odif{x}
+$$
+
+and then by Cauchy's theorem, we can pick a different path than through the real plane for which $x^{i/x - 1}$ is an analytic function.
+Namely, swapping variables,
+
+$$
+	\Re \int_0^1 x^{i/x - 1} \odif{x} = \Re \int_a^b z(t)^{i/z(t) - 1} z'(t) \odif{t}
+$$
+
+for any $z(a) = 0$ and $z(b) = 1$.
+Apparently, the positive quadrant makes the terms much more well-behaved -- no longer oscillatory, and standard quadrature works better.
+
+Idea 3: solving a bounded function over an infinite interval is easier than an unbounded function over a finite interval.
+We can transform $t = - \log x$, and obtain
+
+$$
+	\int_0^1 x^{-1} \cos(x^{-1} \log x) \odif{x} = \int_0^\infty \cos(t e^t) \odif{t}
+$$
+
+(which is natural because we want to get rid of the $1/x$ outside the cosine).
+Some integration by parts later and more work gets to
+
+$$
+	\int_0^\infty \cos(t e^t) \odif{t} = 2 - \int_0^\infty \ab( \frac{6}{(1 + t)^3} + \frac{18}{(1 + t)^4} + \frac{25}{(1 + t)^5} + \frac{15}{(1 + t)^6} ) e^{-3t} \sin(t e^t) \odif{t}
+$$
+
+which has a fast decreasing tail and so we can cut-off the tail and use any standard integration method.
+
+Idea 4: Fourier integral.
+
+We can further transform the step from 3, letting $u = t e^t$, or $t = W(u)$, into
+
+$$
+	\int_0^\infty \cos(t e^t) \odif{t} = \int_0^\infty W'(u) \cos(u) \odif{u}
+$$
+
+where apparently $W'$ can be computed using say, its Taylor series.
+Apparently, this integral is known to be computable using standard Fourier methods; apparently Ooura-Mori (whatever that is) works.
+This form is the easiest to prove convergence of the integral --- it suffices to show that $W'$ monotonically decreases to $0$ for sufficiently large $u$.
+
+\subsection{Chapter 2}
+
+Dynamics.
+
+\subsection{Chapter 8}
+
+Heat equation.
+
+\subsection{Chapter 9}
+
+Optimization of integral.
+
+\subsection{Useful numerical tricks}
+
+\paragraph{Appendix A: convergence acceleration}
+
+TODO
+
+\paragraph{Appendix B: some learnings from trying to get 10,000 digits}
+
+\section{Dodecahedron Heat Equation}
+\label{sec:heat}
+
+In this problem, we are asked to solve the 3D heat equation boundary-value-problem on a regular dodecahedron with unit length, specifically, the time for when a point reaches temperature 0.5.
+
+\subsection{notes}
+
+\paragraph{Ideas}
+
+I think this is the problem that is the most ``standard'', i.e. just plug in some standard numerics library and it can spit out the right answer.
+What I am interested in is trying to understand how to estimate the number of accurate digits.
+TODO look at notes~\cite{bonermann2004siam} about solutions for 100-digit accuracy for the real SIAM challenge.
+
+\paragraph{Heath chapters 9, 10 and 11.}
+
+Reviewing what we learned in 450, there are some relevant concepts:
+
+initial value problems for ODEs --- we primarily discussed Euler's and its extension to multi-step (Runge-Kutta) methods.
+A discussion of backwards and implicit methods was relevant when discussing accuracy.
+
+boundary value problems for ODEs --- there are many methods:
+
+\begin{itemize}
+	\item the shooting method reduces BVPs to IVPs.
+	      Consider a general first-order two-point boundary value problem
+
+	      $$
+		      \odv{\vb{y}}{t} = \vb{f}(t, \vb{y}) \text{ for } a < t < b,
+		      \qquad
+		      \vb{g}(\vb{y}(a), \vb{y}(b)) = \vb{0}
+	      $$
+
+	      then by considering the associated IVP, for any $\vb{X} \in \R^n$, that
+
+	      $$
+		      \odv{\vb{y}(t, y; \vb{x})}{t} = \vb{f}(t, y; \vb{x}) \text{ for } a < t < b,
+		      \qquad
+		      \vb{y}(a) = \vb{x}
+	      $$
+
+	      then we can equivalently solve the non-linear equation $\vb{g}(\vb{x}, \vb{y}(b; \vb{x})) = \vb{0}$.
+	      Intuitively, we are solving for $\vb{x} = \vb{y}(a)$ under the constraint that moving under the dynamic equations it ends up at $\vb{y}(b)$.
+
+	      However, the shooting method is not ideal for stability (IVPs are in general harder to solve than BVPs, as there are less constraints).
+	      Concretely, a BVP can be stable despite an IVP not being stable.
+	      The book discusses some remedies, though probably not a good approach to take for our purposes.
+
+	\item the collocation method.
+	      I think this is trying to add extra constraints by plugging in the equation at grid points and then interpolating.
+	      I don't really know the details, nor the characteristics, but there is a lot of flexibility in this method (e.g. in choice of basis functions for interpolation and grid points).
+
+	\item the finite elements method.
+	      This one is the most natural to me: minimize the residual of an approximate solution (taken from a finite dimensional vector space generated by basis functions) using least squares.
+	      In 450, we talked about hat functions which make the matrix sparse and computationally feasible to solve with good accuracy.
+	      I recall Gilbert Strang's book also having a good discussion here.
+
+	\item the finite difference method.
+	      We discretize the grid using a mesh and run the finite-difference equations.
+	      TODO, more notes on chapter 11
+	      TODO, multigrid methods.
+
+\end{itemize}
+
+boundary value problems for PDEs --- I understood very little about this from 450.
+I recall we spend a lot of time on classification of problems and recognizing which of the standard methods can apply.
+For time-dependent problems (i.e. the heat equation)
+
+\begin{itemize}
+	\item semi-discrete methods.
+	      BVPs can be reduced to a system of ODEs by discretizizing the space with the time variable continuous.
+	      The book walks through an example with the 1D heat equation, while I reproduce here.
+
+	      The problem we are trying to solve numerically is
+
+	      $$
+		      u_t = c u_{xx} \text{ for } 0 \le x \le 1, t \ge 0,
+		      \qquad
+		      u(0, x) = f(x) \text{ for } 0 \le x \le 1,
+		      \qquad
+		      u(t, 0) = 0, u(t, 1) = 0 \text{ for } t \ge 0
+	      $$
+
+	      Analytically, I recall we could write a Fourier series for the solution (see your favorite physics class).
+	      Numerically, the semidiscrete method lets $x_i = i / (n + 1)$ for $i \in \arange{n + 1}$, and writes the finite-difference approximation
+
+	      $$
+		      u_{xx}(t, x_i) \approx \frac{u(t, x_{i+1}) - 2 u(t, x_i) + u(t, x_{i-1})}{(1 / (n+1))^2}
+		      \text{ for } i = 1, \ldots, n
+	      $$
+
+	      and so we obtain a system of $n$ ODEs for the $n+2$ mesh points (since the boundary is fixed by the boundary conditions).
+	      We define $y_i(t)$ as an approximate substitute for $u(t, x_i)$ that solves the spatially-discretized equations
+
+	      $$
+		      y_i'(t) = c \cdot \frac{y_{i+1}(t) - 2 y_i(t) + y_{i-1}(t)}{(1 / (n+1))^2}
+		      \text{ for } i = 1, \ldots, n
+	      $$
+
+	      The book then discusses some properties of this ODE, namely its stiffness (eigenvalues between $0$ and order $n^2$).
+	      Then it discusses some choices, such as bringing in other ideas of the BVP, namely collocation and finite-elements (using basis functions).
+
+	\item fully-discrete methods.
+	      This is perhaps a bit simpler: both space and time becomes finite difference.
+	      The 1D heat equation becomes then a grid where we have a ``stencil'' rule.
+
+\end{itemize}
+
+The analytic properties that the book discusses are \emph{consistency} (local truncation error to zero) and \emph{stability} (approximate solution remains bounded for any finite fixed $t$).
+It briefly outlines some theory and how to prove these properties, which don't seem particularly relevant.
+
+\clearpage
+
+\section{Randomly Shuffling a Rubik's Cube}
+
+This problem looks quite fun.
+Consider a random walk on the states of a $2 \times 2 \times 2$ Rubik's cube (transitions are rotating a face CW or CCW).
+We want to find the variance of the hitting time of the solve state.
+
+Seems like a standard stochastic analysis problem.
+Recall that the expected value of the hitting time is just the reciprocal of the stationary distribution, which is an eigenvector problem.
+STAT 433 has great notes here \url{https://sabyasachi.web.illinois.edu/wp-content/uploads/2023/05/full\_notes.pdf}.
+Or CS 574 Chandra's notes have a lot of good stuff that I've read
+
+The question is how do we write a formula for the variance of the first return time.
+I haven't seen such a formula before I think -- probably some reference book has it; a quick google search didn't find anything useful.
+Maybe \url{https://www.stat.berkeley.edu/~aldous/RWG/book.html} would be interesting to skim through.
+
+Alternatively, if the expected time is low, then we could just run monte-carlo simulation.
+Note that the expected hitting time is $O(n^3)$ in the number of states.
+
+Aside: I found a fun paper~\cite{wilson1996generating} that is not relevant at all.
+
+\subsection{number of unique states}
+
+Material is taken from Wikipedia (\url{https://en.wikipedia.org/wiki/Pocket\_Cube#Number\_of\_Unique\_States}).
+
+A \emph{configuration} of the 2x2x2 cube can be given by
+
+\begin{itemize}
+	\item a permutation of the corner pieces
+	\item an orientation vector of the corner pieces
+\end{itemize}
+
+and therefore, after fixing an arbitrary corner piece and considering the $4 \times 6$ orientations in space, as there are 3 orientations per corner so that we obtain
+
+$$
+	\frac{8! \times 3^7}{24} = 3,674,160
+$$
+
+and so matrix methods are technically feasible, but definitely quite large.
+
+\clearpage
+
+\section{Lorenz Attractor Trajectory}
+
+This question asks us to find the length of the trajectory of a certain dynamical system
+
+\begin{align*}
+	\dot{x} & = \sigma (y - x)   \\
+	\dot{y} & = x (\rho - z) - y \\
+	\dot{z} & = xy - \beta z
+\end{align*}
+
+at time $10^3$, with initial position $(x_0, y_0, z_0) = (0, 1, 0)$ and parameter values $\sigma = 10, \rho = 28, \beta = 3$.
+This is a famous example of a chaotic system --- the long term position is difficult to predict.
+
+From wikipedia \url{https://en.wikipedia.org/wiki/Lorenz\_system}:
+
+`` With the well-known parameters $\sigma = 10, \rho = 28, \beta = 8/3$, the solutions never settle down but instead trace out the butterfly-shaped Lorenz attractor. In this regime, small differences in initial conditions grow exponentially.''
+
+Trying to simulate it, we can use any of the methods discussed earlier for IVPs, particularly Runge-Kutta.
+How many digits of accuracy do we get?
+
+\paragraph{a simple code}
+
+\begin{pycode}
+def step(t, p):
+    [x, y, z] = p
+    return np.array([SIGMA * (y - x), x * (RHO - z) - y, x * y - BETA * z])
+
+
+def main():
+    solver = itg.RK45(step, T0, [0, 1, 0], T1, max_step=STEP_SIZE)
+    steps = []
+    while solver.t < T1:
+        solver.step()
+        steps.append(step(solver.t, solver.y) * solver.step_size)
+    print(STEP_SIZE, np.linalg.norm(steps))
+\end{pycode}
+
+With this code, I get the numbers
+
+\begin{center}
+	\begin{tabular}{c|cccc}
+		STEP\_SIZE & 1                 & 0.1                & 0.01               & 0.001              \\
+		\hline
+		length     & 1134.912896290949 & 1127.5351634699598 & 388.55006623586627 & 123.43242002136019
+	\end{tabular}
+\end{center}
+
+so... either my code is wrong or this problem is hard.
+
+\clearpage
+
+\section{Neural Network Error Optimization}
+
+This problem asks us to compute the minimum attainable mean-squared-error of a specific neural network architecture for the \texttt{is\_prime} function across all integers from $0$ to $2^25 - 1$.
+Namely, it takes $25$ binary inputs (the base 2 representation), passes through $L = 12$ hidden layers with a total of $N = 24$ neurons, and each layer has a sigmoid activation function.
+
+Obs: there aren't actually that many possible neural network architectures.
+Using stars-and-bars, I think we can count as $ \binom{(N - L) + L - 1}{L - 1} = \binom{23}{11} = 1,352,078$ (there are $N - L$ neurons that are free, as each layer must have at least one neuron, and we are adding $L - 1$ dividers to form $L$ groups).
+
+Note: computing the MSE is expensive, and the \texttt{is\_prime} function is sparse -- I count $2,063,691$ primes (recall, density around $1 / \log n$).
+
+Question: how can we make the search space smaller?
+
+\section{Quartic Polynomial Root Formula}
+
+\section{An Integral}
+
+\section{A Drowning Number Theorist's Series}
+
+\section{MNIST Distributions}
+
+\section{Cellular Automata Integral}
+
+\section{Area of Julia Set}
+
+\clearpage
+\printbibliography
+
+\end{document}

@@ -1,0 +1,13 @@
+*
+!**/
+
+!*.md
+!*.tex
+!*.bib
+!*.py
+
+!.gitignore
+!.gitmodules
+!sty
+
+!SIAM___UIUC_100_Digit_Challenge_Problems.pdf

@@ -1,0 +1,6 @@
+[submodule "latex-styles"]
+	path = sty
+	url = git@github-illinois:IanChenUIUC/latex-styles
+[submodule "sty"]
+	path = sty
+	url = git@github-illinois:IanChenUIUC/latex-styles
