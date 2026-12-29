@@ -3,6 +3,7 @@
 ### Decisions:
 
 - use Python
+- no LLM usage of any kind (including literature review)
 - assignment due Sunday Jan. 3rd, 11:59 PM CST
 
 ### Ian
