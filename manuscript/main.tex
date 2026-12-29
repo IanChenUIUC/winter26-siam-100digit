@@ -331,11 +331,11 @@ so... either my code is wrong or this problem is hard.
 
 \section{Neural Network Error Optimization}
 
-This problem asks us to compute the minimum attainable mean-squared-error of a specific neural network architecture for the \texttt{is\_prime} function across all integers from $0$ to $2^25 - 1$.
-Namely, it takes $25$ binary inputs (the base 2 representation), passes through $L = 12$ hidden layers with a total of $N = 24$ neurons, and each layer has a sigmoid activation function.
+This problem asks us to compute the minimum attainable mean-squared-error of a specific neural network architecture for the \texttt{is\_prime} function across all integers from $0$ to $2^{25} - 1$.
+Namely, it takes $25$ binary inputs (the base 2 representation), passes through $L = 10$ hidden layers with a total of $N = 24$ neurons, and each layer has a sigmoid activation function.
 
 Obs: there aren't actually that many possible neural network architectures.
-Using stars-and-bars, I think we can count as $ \binom{(N - L) + L - 1}{L - 1} = \binom{23}{11} = 1,352,078$ (there are $N - L$ neurons that are free, as each layer must have at least one neuron, and we are adding $L - 1$ dividers to form $L$ groups).
+Using stars-and-bars, I think we can count as $ \binom{(N - L) + L - 1}{L - 1} = \binom{23}{9} = 817,190$ (there are $N - L$ neurons that are free, as each layer must have at least one neuron, and we are adding $L - 1$ dividers to form $L$ groups).
 
 Note: computing the MSE is expensive, and the \texttt{is\_prime} function is sparse -- I count $2,063,691$ primes (recall, density around $1 / \log n$).
 
